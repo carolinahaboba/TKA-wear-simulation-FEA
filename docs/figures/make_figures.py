@@ -12,7 +12,7 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from matplotlib.patches import Polygon, FancyArrowPatch, Rectangle, Circle, Arc, FancyBboxPatch
+from matplotlib.patches import Polygon, FancyArrowPatch, Rectangle, Circle, Arc
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

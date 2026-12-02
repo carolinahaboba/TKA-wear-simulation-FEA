@@ -1,5 +1,10 @@
 # TKA wear simulation (FEA)
 
+[![verification](https://github.com/carolinahaboba/TKA-wear-simulation-FEA/actions/workflows/verification.yml/badge.svg)](https://github.com/carolinahaboba/TKA-wear-simulation-FEA/actions/workflows/verification.yml)
+[![licence: MIT](https://img.shields.io/badge/licence-MIT-green)](LICENSE)
+![Abaqus](https://img.shields.io/badge/Abaqus-2024-blue)
+![python](https://img.shields.io/badge/python-3.10--3.12-blue)
+
 **Finite element simulation of polyethylene wear in total knee replacements, from the implant CAD to
 10 million cycles of ISO 14243-1 knee simulator testing.**
 
@@ -9,9 +14,6 @@ force-controlled gait cycle, runs it with a Fortran wear subroutine that removes
 insert as it wears, and extracts wear volume, wear scar, wear depth maps and contact pressures for
 every million cycles. Every implant is processed with the same settings, so designs and sizes can be
 compared directly.
-
-> **Running the size study?** Follow [docs/SOP_size_study.md](docs/SOP_size_study.md): every command,
-> in order, for the six models at the 0.80 mm insert mesh.
 
 ![From the ISO 14243 knee simulator to the finite element model](docs/img/simulator_to_fea.gif)
 
@@ -31,6 +33,8 @@ compared directly.
 - [Reference implant](#reference-implant)
 - [Repository layout](#repository-layout)
 - [Documentation](#documentation)
+- [Related repositories](#related-repositories)
+- [Citation and contact](#citation-and-contact)
 
 ## Highlights
 
@@ -256,7 +260,8 @@ production settings (0.60 mm, 9 layers, 1% increment, 1 M cycles per wear update
 | Update every 1 M against every 0.25 M cycles | +1.4% (about +2% against the extrapolated value) | +2.0% | - | - |
 
 The subroutine is also tested on its own against independent calculations
-(`verification/run_code_verification.py`, needs gfortran). For a new implant, run the smallest and
+(`verification/run_code_verification.py`, needs gfortran; it runs automatically on every push,
+see the badge at the top). For a new implant, run the smallest and
 largest size once more with a 0.45 mm insert mesh for one wear cycle and check the four measures.
 Tools and full results: [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
@@ -358,3 +363,23 @@ Implant CAD and every file derived from it (geometry, meshes, run folders) are e
 | [docs/WEAR_SUBROUTINE.md](docs/WEAR_SUBROUTINE.md) | the wear law and the Fortran subroutine in detail |
 | [docs/OUTPUTS.md](docs/OUTPUTS.md) | every output, and at which step and frame it is taken |
 | [docs/VERIFICATION.md](docs/VERIFICATION.md) | verification tools and results for the reference implant |
+
+## Related repositories
+
+- [Patellofemoral-Joint-FEA](https://github.com/carolinahaboba/Patellofemoral-Joint-FEA)
+  (PFJ-FEA): automated patient-specific finite element models of the patellofemoral joint.
+- [PFJ-FEA-GridPostProcessing](https://github.com/carolinahaboba/PFJ-FEA-GridPostProcessing):
+  grid-based post-processing of the PFJ-FEA contact results.
+
+## Citation and contact
+
+If you use this pipeline, please cite it (see [CITATION.cff](CITATION.cff); GitHub shows a
+"Cite this repository" button).
+
+Questions, errors or suggestions: please contact the author, Carolina Haboba
+(carolina.haboba@hotmail.com), or open an issue on GitHub. Please do not attach proprietary
+implant CAD or files derived from it.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). Third-party software used by the pipeline (e.g. Abaqus, the Intel Fortran compiler) keeps its own licence.

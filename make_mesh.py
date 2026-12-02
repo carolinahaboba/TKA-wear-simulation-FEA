@@ -200,15 +200,12 @@ def footprint_mesh(R, h=H, gap_min=GAP_MIN, y_anchor=0.0):
     k0 = int(np.argmin(sarc)); loop = np.roll(loop, -k0); sarc = np.roll(sarc, -k0)
     sarc = np.unwrap(sarc, period=L)
     m = len(loop)
+    near = np.array([ring.project(Point(*Pn[i])) for i in loop])   # nearest outline position
     for _ in range(200):
         prev = np.roll(sarc, 1); prev[0] -= L; nx = np.roll(sarc, -1); nx[-1] += L
-        near = np.array([ring.project(Point(*Pn[i])) for i in loop]) if _ == 0 else near
         tgt = near + np.round((sarc-near)/L)*L
         sarc = 0.5*sarc + 0.25*(prev+nx)
         sarc = 0.7*sarc + 0.3*tgt
-        d = np.diff(np.r_[sarc, sarc[0]+L])
-        if d.min() > 0.25*h:
-            pass
     d = np.diff(np.r_[sarc, sarc[0]+L])
     if d.min() <= 0:
         raise SystemExit('outline partners are not in order')
@@ -229,7 +226,7 @@ def smooth(P, Q, info, free_rings=3, iters=SMOOTH_ITERS, keep=None):
     """Smooth the outline nodes (they slide along the outline) and the first rings of grid
     nodes next to it. A move is accepted only if it does not make the worst adjacent
     element worse, unless that element is already good. Nodes flagged in keep never move."""
-    P = P.copy(); ring = info['ring']; L = info['L']
+    P = P.copy(); ring = info['ring']
     n = len(P)
     nbr = [set() for _ in range(n)]; inc = [[] for _ in range(n)]
     for e, q in enumerate(Q):
