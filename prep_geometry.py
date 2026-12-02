@@ -33,7 +33,10 @@ from OCP.TopAbs import TopAbs_FACE, TopAbs_EDGE, TopAbs_REVERSED
 from OCP.TopoDS import TopoDS, TopoDS_Compound
 from OCP.TopLoc import TopLoc_Location
 from OCP.BRep import BRep_Builder, BRep_Tool
-from OCP.BRepAdaptor import BRepAdaptor_Surface
+from OCP.BRepAdaptor import BRepAdaptor_Surface, BRepAdaptor_Curve
+from OCP.BRepAlgoAPI import BRepAlgoAPI_Section
+from OCP.gp import gp_Pln, gp_Dir
+from OCP.GCPnts import GCPnts_UniformAbscissa
 from OCP.GProp import GProp_GProps
 from OCP.BRepGProp import BRepGProp
 from OCP.Bnd import Bnd_Box
@@ -90,11 +93,18 @@ def face_info(f):
 def triangulate(shape, defl=0.01):
     """nodes of a fine triangulation, per face"""
     BRepMesh_IncrementalMesh(shape, defl, False, 0.05, True)
-    out = []
+    out, skipped = [], 0
     for f in faces(shape):
         loc = TopLoc_Location(); t = BRep_Tool.Triangulation_s(f, loc)
+        if t is None:
+            # sliver faces left by some CAD exporters (e.g. a 0.0002 mm2 face in a Fusion STEP) get no
+            # triangulation; they carry no geometry the pipeline needs
+            skipped += 1
+            continue
         out.append(np.array([[t.Node(k).X(), t.Node(k).Y(), t.Node(k).Z()]
                              for k in range(1, t.NbNodes()+1)]))
+    if skipped:
+        print('note: %d face(s) could not be triangulated and were skipped (degenerate sliver faces)' % skipped)
     return out
 
 # ---------------------------------------------------------------- insert
@@ -166,13 +176,29 @@ def condyle_profile(F, x0, w=1.0):
             out.append(S[np.where(m)[0][r[m].argmax()]])
     return np.array(out)
 
-def flexion_axis(F, xc, lo=30.0, hi=60.0):
+def section_points(shape, x0, step=0.05):
+    """points every `step` mm along the exact CAD section of the shape with the plane X = x0"""
+    sec = BRepAlgoAPI_Section(shape, gp_Pln(gp_Pnt(x0, 0, 0), gp_Dir(1, 0, 0))); sec.Build()
+    ex = TopExp_Explorer(sec.Shape(), TopAbs_EDGE); P = []
+    while ex.More():
+        c = BRepAdaptor_Curve(TopoDS.Edge(ex.Current()))
+        u = GCPnts_UniformAbscissa(c, step)
+        if u.IsDone():
+            for i in range(1, u.NbPoints()+1):
+                p = c.Value(u.Parameter(i)); P.append((x0, p.Y(), p.Z()))
+        ex.Next()
+    return np.array(P)
+
+def flexion_axis(F, xc, lo=30.0, hi=60.0, shape=None):
     """centre of the condyle arc whose outward normals point 30..60 deg behind
     straight-down, i.e. the arc in contact between 30 and 60 deg of flexion;
-    mean of the two condyles (interpretation of the ISO 14243-1 construction)"""
+    mean of the two condyles (interpretation of the ISO 14243-1 construction).
+    With `shape`, the profile is taken from the exact CAD section at X = +-xc (dense and exact);
+    the tessellation nodes F alone can be too sparse on large femoral components, which moved
+    the fitted centre by about 4 mm on a size H femur."""
     res = []
     for s in (-1, 1):
-        P = condyle_profile(F, s*xc)
+        P = condyle_profile(section_points(shape, s*xc) if shape is not None else F, s*xc)
         t = np.gradient(P, axis=0); ker = np.ones(5)/5
         ty = np.convolve(t[:, 0], ker, 'same'); tz = np.convolve(t[:, 1], ker, 'same')
         n = np.c_[tz, -ty]; n *= np.sign(((P-P.mean(0))*n).sum(1))[:, None]
@@ -189,7 +215,7 @@ def prepare_femur(src, ins, A):
     for side, name in ((-1, 'neg_x'), (1, 'pos_x')):
         P = F[side*F[:, 0] > 4.0]; low[name] = P[P[:, 2].argmin()].tolist()
     xc = 0.5*(abs(low['neg_x'][0]) + abs(low['pos_x'][0]))
-    ax = flexion_axis(F, xc)
+    ax = flexion_axis(F, xc, shape=s)
     ay = float(np.mean([a[0] for a in ax])); az = float(np.mean([a[1] for a in ax]))
     # 0 deg position: condyle low points over the dish low points, then lower
     # the femur until first contact (computed on a 0.25 mm grid)
