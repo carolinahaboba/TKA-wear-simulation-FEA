@@ -331,7 +331,7 @@ prep_geometry.py        step 0  CAD -> implant-dependent numbers + mesh-ready ge
 make_mesh.py            step 1  insert hex mesh and femoral triangle mesh
 build_model.py          step 2  Abaqus input deck for one implant
 amplitudes.inp          ISO 14243-1 waveforms (axial force, AP force, IE torque, flexion)
-wear_v2_1.for           wear subroutine (UMESHMOTION, UEXTERNALDB, UFIELD); wear_v2.for = previous version
+wear_v2_1.for           wear subroutine (UMESHMOTION, UEXTERNALDB, UFIELD)
 run_jobs.py             step 3  runs one job or a queue of jobs
 extract_results.py      step 4a raw history, volume and peak pressure tables
 wear_results.py         step 4b wear results per million cycles
@@ -339,7 +339,6 @@ contact_results.py      step 4c contact pressure and area per frame
 add_wear_to_odb.py      step 5  wear depth, orientation and cross-shear fields in a copy of the .odb
 verification/           code and calculation verification tools
 docs/                   documentation and figures (docs/figures/make_figures.py redraws them)
-legacy/                 earlier Cubit meshing route, for reference only
 cad/  geometry/  mesh/  run_<tag>/      inputs and outputs, not committed (.gitignore)
 ```
 

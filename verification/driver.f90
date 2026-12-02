@@ -1,4 +1,4 @@
-! driver.f90 - stand-alone driver for wear_v2.for (code verification, no Abaqus needed)
+! driver.f90 - stand-alone driver for the wear subroutine (wear_v2_1.for) (code verification, no Abaqus needed)
 ! Replaces the Abaqus utility routines by stubs and feeds the subroutine a contact
 ! history read from case.in. Used by run_code_verification.py.
 !

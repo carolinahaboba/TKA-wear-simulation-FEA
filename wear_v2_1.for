@@ -1,8 +1,8 @@
 c=======================================================================
 c  wear_v2_1.for  -  UHMWPE wear for TKA force-control simulation
-c  version 2.1 (20 Nov 2026): same as wear_v2.for except that
-c  frictional work in the setup steps no longer enters the
-c  orientation angle (found by code verification test T12).
+c  version 2.1 (20 Nov 2026): frictional work in the setup steps
+c  no longer enters the orientation angle (found by code
+c  verification test T12).
 c
 c  Rewrite of wear.for. Same wear law, same constants:
 c
@@ -64,7 +64,7 @@ c     been updated on sweep 0.
 c
       if (node.lt.1 .or. node.gt.maxn) then
          write(7,*) 'WEAR_V2 ERROR: node label ',node,
-     $        ' outside 1..maxn. Increase maxn in wear_v2.for.'
+     $        ' outside 1..maxn. Increase maxn in wear_v2_1.for.'
          call xit
       end if
 c

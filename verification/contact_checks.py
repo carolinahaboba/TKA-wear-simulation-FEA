@@ -11,7 +11,7 @@ Check 1  Contact area above a pressure threshold (orientation cycle, unworn surf
          should carry only a small share of the load.
 Check 2  Frictional work of the first wear cycle: the subroutine's own total (from the wear csv,
          as on the slides) against Abaqus's frictional dissipation ALLFD for the same step.
-         They are computed independently, so agreement checks the tau x slip sum in wear_v2.for.
+         They are computed independently, so agreement checks the tau x slip sum in the wear subroutine.
 Writes contact_checks.txt in the project folder. The .odb files are opened read-only.
 """
 import os, sys
@@ -85,7 +85,7 @@ for t in (0.15, 0.45):
 say('\n==== Check 2, frictional work of one cycle (N mm)')
 say('%-34s' % '' + ''.join('%10s' % l for l in labs))
 f = lambda x: '%10.1f' % x if x is not None else '%10s' % '-'
-say('%-34s' % 'wear_v2.for, first wear cycle' + ''.join(f(res[l]['W']) for l in labs))
+say('%-34s' % 'subroutine, first wear cycle' + ''.join(f(res[l]['W']) for l in labs))
 say('%-34s' % 'Abaqus ALLFD, first wear cycle' + ''.join(f(res[l]['allfd1']) for l in labs))
 say('%-34s' % 'difference' + ''.join(('%9.1f%%' % (100*(res[l]['W']/res[l]['allfd1']-1)) if res[l]['W'] and res[l]['allfd1'] else '%10s' % '-') for l in labs))
 say('%-34s' % 'Abaqus ALLFD, orientation cycle' + ''.join(f(res[l]['allfd0']) for l in labs))

@@ -354,7 +354,6 @@ def fig_simulator():
     for _ in range(10):
         frames.append(sim_fea_frame('run', 1.0, ph)); ph += 0.11
     save_gif(frames, os.path.join(OUT, 'simulator_to_fea.gif'), 140)
-    sim_fea_frame('run', 0.45, 0.13, dpi=130).save(os.path.join(OUT, 'simulator_to_fea.png'))
 
 
 # ----------------------------------------------------------------------------- wear law figure
@@ -429,4 +428,4 @@ if __name__ == '__main__':
     fig_waveforms(); print('iso_waveforms.png')
     fig_wear_law(); print('wear_law.png')
     fig_bcs(); print('model_bcs.png / .gif')
-    fig_simulator(); print('simulator_to_fea.png / .gif')
+    fig_simulator(); print('simulator_to_fea.gif')

@@ -1,7 +1,7 @@
 """
 run_code_verification.py  -  code verification of the wear subroutine (activities B2, B3)
 
-    python run_code_verification.py [path/to/wear_v2.for]
+    python run_code_verification.py [path/to/wear_v2_1.for]
 
 Compiles the subroutine with gfortran together with driver.f90 (stubs for the Abaqus
 utility routines), feeds it prescribed contact histories at one node, and compares the
@@ -11,7 +11,7 @@ hand calculations. No Abaqus is needed. Writes code_verification_report.txt.
 import os, sys, subprocess, tempfile, shutil, math, random
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(HERE, '..', 'wear_v2.for')
+SRC = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(HERE, '..', 'wear_v2_1.for')
 QX, QY = 3.574e7, 3.855e8                      # wear constants used in the knee model (MPa)
 
 

@@ -11,7 +11,6 @@ All run from the project folder.
 | Script | Purpose | Command |
 |---|---|---|
 | `run_code_verification.py` (+ `driver.f90`, `aba_param.inc`) | tests the wear subroutine without Abaqus against independent calculations (needs gfortran) | `python verification\run_code_verification.py wear_v2_1.for` |
-| `make_benchmark.py`, `check_benchmark.py` | two small Abaqus jobs with a known wear answer (not run yet) | see the scripts |
 | `make_manifest.py` | SHA-256 of every framework file (record of the frozen version) | `python verification\make_manifest.py` |
 | `compare_runs.py` | compares the wear of two runs, or lists every cycle of one run | `python verification\compare_runs.py <mesh A> <csv A> <mesh B> <csv B>` |
 | `mesh_convergence.py` | wear volume and scar area of the five mesh levels, with a Richardson-type fit f = f0 + C h^p | `abq2024 python verification\mesh_convergence.py 006 run_020` |

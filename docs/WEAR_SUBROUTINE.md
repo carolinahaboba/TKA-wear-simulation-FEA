@@ -276,9 +276,9 @@ here, through `DWORKX` and `DWORKY` at the top of `build_model.py`.
 
 ## 12. Version history
 
-- `wear_v2.for`: rewrite of an earlier wear routine with the same wear law and constants: orientation
-  computed per node from the frictional work, bounds-checked arrays, slip continuity check, normal
-  equivalent wear depth, settings file, per-node csv tables, double precision.
-- `wear_v2_1.for` (current): frictional work done before the orientation cycle (setup steps) no
-  longer enters the orientation (found by code verification test T12). Use this version for all new
-  runs; it is the default of `build_model.py`.
+`wear_v2_1.for` is version 2.1 of the routine. Compared with 2.0 it ignores the frictional work done
+before the orientation cycle (setup steps), so that work cannot enter the orientation (found by code
+verification test T12). Version 2.0 rewrote an earlier routine with the same wear law and constants,
+adding the per-node orientation from frictional work, bounds-checked arrays, the slip continuity
+check, the normal-equivalent wear depth, the settings file, the per-node csv tables and double
+precision throughout.
