@@ -123,7 +123,6 @@ def check(name, what, got, exp, tol, angle=False):
 
 def main():
     work = tempfile.mkdtemp(); exe = build(work)
-    setup_counts = None
 
     # ---- T1: random histories against the independent implementation
     random.seed(20261120); worst = 0.0; n_cmp = 0
@@ -212,7 +211,8 @@ def main():
     txt = '\n'.join(lines); print(txt)
     open(os.path.join(HERE, 'code_verification_report_%s.txt' % os.path.splitext(os.path.basename(SRC))[0]), 'w').write(txt+'\n')
     shutil.rmtree(work)
+    return npass == len(RES)
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(0 if main() else 1)
