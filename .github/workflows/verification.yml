@@ -1,0 +1,22 @@
+name: verification
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  wear-subroutine:
+    # Code verification of the Fortran wear subroutine against an independent Python
+    # implementation and closed-form solutions (no Abaqus, no implant CAD needed).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: gfortran
+        run: gfortran --version
+      - name: Python files compile
+        run: python -m compileall -q .
+      - name: Wear subroutine code verification
+        run: python verification/run_code_verification.py

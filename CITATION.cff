@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "TKA-wear-simulation-FEA: finite element simulation of polyethylene wear in total knee replacements"
+type: software
+license: MIT
+authors:
+  - family-names: Haboba
+    given-names: Carolina
+repository-code: "https://github.com/carolinahaboba/TKA-wear-simulation-FEA"
+keywords:
+  - total knee arthroplasty
+  - polyethylene wear
+  - finite element analysis
+  - ISO 14243
+  - UMESHMOTION
+  - cross-shear
+  - Abaqus
+abstract: >-
+  Pipeline from the CAD of a tibial insert and its femoral component to a finite element
+  simulation of ISO 14243-1 knee simulator wear: geometry preparation, hexahedral meshing,
+  an Abaqus/Standard force-controlled gait model and a Fortran cross-shear wear subroutine
+  with adaptive surface recession, followed by extraction of wear volume, wear scar, depth
+  maps and contact pressures for every million cycles.
