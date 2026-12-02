@@ -1,0 +1,10 @@
+# Python packages for steps 0 and 1 (prep_geometry.py, make_mesh.py), normal Python 3.10 to 3.12.
+# Steps 2 to 5 run with the Python inside Abaqus ("abq2024 python"), which already has numpy.
+cadquery-ocp
+numpy
+scipy
+shapely
+gmsh
+# optional: redraw the documentation figures (python docs/figures/make_figures.py)
+matplotlib
+pillow

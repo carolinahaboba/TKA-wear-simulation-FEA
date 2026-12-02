@@ -1,0 +1,52 @@
+# Implant CAD and everything derived from it: usually confidential, never commit
+cad/*
+!cad/README.md
+geometry/*
+!geometry/README.md
+mesh/*
+!mesh/README.md
+
+# Run folders and Abaqus files
+run_*/
+*.odb
+*.lck
+*.sta
+*.msg
+*.dat
+*.prt
+*.com
+*.sim
+*.res
+*.mdl
+*.stt
+*.sel
+*.ipm
+*.log
+*.023
+*.abq
+*.pac
+*.cae
+*.jnl
+*.rec
+*.rpy
+*.rpy.*
+abaqus.rpy*
+*.obj
+*.exe
+fort.*
+run_jobs_log.txt
+
+# Results written in the project folder by the verification scripts
+pressure_convergence.txt
+pressure_update.txt
+contact_checks.txt
+contact_map_*.csv
+mesh_quality_abaqus.txt
+convergence_results*.txt
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store

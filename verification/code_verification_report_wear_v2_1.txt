@@ -1,0 +1,35 @@
+Code verification of the wear subroutine
+source: wear_v2_1.for
+
+test quantity                                                                             subroutine         expected      error  allowed  result
+T1   25 random histories, 375 values: worst relative difference                      4.202519584e-09  0.000000000e+00    4.2e-09    1e-07  PASS
+T2   straight line: cumulative wear after step 6 (mm)                                4.773022049e-02  4.773022049e-02    7.3e-16    1e-09  PASS
+T2   straight line: cumulative wear after step 7 (mm)                                9.546044099e-02  9.546044099e-02    8.7e-16    1e-09  PASS
+T2   straight line: cumulative wear after step 8 (mm)                                1.431906615e-01  1.431906615e-01    9.7e-16    1e-09  PASS
+T2   straight line: wear in the orientation cycle (step 5)                           0.000000000e+00  0.000000000e+00    0.0e+00    0e+00  PASS
+T2   straight line: orientation after the cycle (deg)                                0.000000000e+00  0.000000000e+00    0.0e+00    1e-09  PASS
+T3   square path: wear per cycle (mm)                                                5.625595434e-01  5.625595434e-01    3.6e-15    1e-09  PASS
+T4   rectangle 12 x 4: wear per cycle (mm)                                           2.632079937e-01  2.632079937e-01    3.0e-15    1e-09  PASS
+T4   rectangle 12 x 4: orientation (deg)                                             0.000000000e+00  0.000000000e+00    0.0e+00    1e-09  PASS
+T4   rectangle 12 x 4: cross-shear ratio                                             2.500000000e-01  2.500000000e-01    2.2e-16    1e-09  PASS
+T5   circle r = 5: wear per cycle (mm)                                               4.416930475e-01  4.416930475e-01    1.1e-15    1e-09  PASS
+T6   line at 37 deg: orientation found (deg)                                         3.700000000e+01  3.700000000e+01    0.0e+00    1e-09  PASS
+T6   line at 37 deg: wear per cycle (mm)                                             4.773022049e-02  4.773022049e-02    1.2e-15    1e-09  PASS
+T7   tilt  0 deg: vertical motion = -wear / nz (mm)                                 -1.431906615e-01 -1.431906615e-01    9.7e-16    1e-09  PASS
+T7   tilt  0 deg: largest sideways motion (mm)                                       0.000000000e+00  0.000000000e+00    0.0e+00    1e-15  PASS
+T7   tilt 20 deg: vertical motion = -wear / nz (mm)                                 -1.523803192e-01 -1.523803192e-01    7.3e-16    1e-09  PASS
+T7   tilt 20 deg: largest sideways motion (mm)                                       2.606478606e-20  0.000000000e+00    2.6e-20    1e-15  PASS
+T7   tilt 60 deg: vertical motion = -wear / nz (mm)                                 -2.863813230e-01 -2.863813230e-01    9.7e-16    1e-09  PASS
+T7   tilt 60 deg: largest sideways motion (mm)                                       1.014357878e-19  0.000000000e+00    1.0e-19    1e-15  PASS
+T7   tilt 80 deg (nz < 0.2, correction switched off): vertical motion = -wear       -1.431906615e-01 -1.431906615e-01    9.7e-16    1e-09  PASS
+T8   second mesh sweep: largest motion added (mm)                                    0.000000000e+00  0.000000000e+00    0.0e+00    0e+00  PASS
+T9   steps before the first wear step: wear (mm)                                     0.000000000e+00  0.000000000e+00    0.0e+00    0e+00  PASS
+T10  cycles per step halved: wear ratio                                              5.000000000e-01  5.000000000e-01    0.0e+00    1e-12  PASS
+T10  shear stress doubled: wear ratio                                                2.000000000e+00  2.000000000e+00    0.0e+00    1e-12  PASS
+T10  both constants doubled: wear ratio                                              5.000000000e-01  5.000000000e-01    0.0e+00    1e-12  PASS
+T10  ten times more increments on the same path: wear ratio                          1.000000000e+00  1.000000000e+00    2.9e-15    1e-09  PASS
+T11  slip already accumulated before the first call: wear ratio                      1.000000000e+00  1.000000000e+00    2.2e-16    1e-12  PASS
+T12  setup-step sliding along Y, cycle sliding along X: orientation after step 5 (deg)  0.000000000e+00  0.000000000e+00    0.0e+00    1e-09  PASS
+T12  same case: wear in the first wear cycle (mm)                                    4.773022049e-02  4.773022049e-02    7.3e-16    1e-09  PASS
+
+29 of 29 checks passed
