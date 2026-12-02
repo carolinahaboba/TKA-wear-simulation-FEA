@@ -98,7 +98,16 @@ class TopSurface:
         self.it = IntCurvesFace_ShapeIntersector(); self.it.Load(solid, 1e-6)
 
     def z(self, x, y):
-        self.it.Perform(gp_Lin(gp_Pnt(float(x), float(y), 0.0), gp_Dir(0, 0, 1)), -1e3, 1e3)
+        # a vertical ray that runs exactly through a CAD edge can make OCC throw
+        # (seen on one insert); retry with offsets of 1e-5 mm, far below any mesh size
+        for dx, dy in ((0, 0), (1e-5, 0), (0, 1e-5), (-1e-5, 1e-5)):
+            try:
+                self.it.Perform(gp_Lin(gp_Pnt(float(x)+dx, float(y)+dy, 0.0), gp_Dir(0, 0, 1)), -1e3, 1e3)
+                break
+            except Exception:
+                continue
+        else:
+            return None
         if self.it.NbPnt() == 0:
             return None
         return max(self.it.Pnt(i).Z() for i in range(1, self.it.NbPnt()+1))

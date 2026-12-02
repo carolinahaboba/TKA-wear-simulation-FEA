@@ -10,6 +10,9 @@ insert as it wears, and extracts wear volume, wear scar, wear depth maps and con
 every million cycles. Every implant is processed with the same settings, so designs and sizes can be
 compared directly.
 
+> **Running the size study?** Follow [docs/SOP_size_study.md](docs/SOP_size_study.md): every command,
+> in order, for the six models at the 0.80 mm insert mesh.
+
 ![From the ISO 14243 knee simulator to the finite element model](docs/img/simulator_to_fea.gif)
 
 ## Contents
@@ -349,6 +352,7 @@ Implant CAD and every file derived from it (geometry, meshes, run folders) are e
 
 | Document | Content |
 |---|---|
+| [docs/SOP_size_study.md](docs/SOP_size_study.md) | step-by-step procedure for the size study (0.80 mm mesh, six models) on the Abaqus computer |
 | [docs/ISO_14243.md](docs/ISO_14243.md) | the standard, the test conditions, how a knee simulator works, simulator against model, timing |
 | [docs/MODEL.md](docs/MODEL.md) | geometry preparation, mesh, material, contact, loads, boundary conditions, steps |
 | [docs/WEAR_SUBROUTINE.md](docs/WEAR_SUBROUTINE.md) | the wear law and the Fortran subroutine in detail |
