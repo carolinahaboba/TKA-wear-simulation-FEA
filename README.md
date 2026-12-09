@@ -205,6 +205,7 @@ The run writes `<job>.odb` and `wear_state_step005.csv` to `wear_state_step015.c
 |---|---|
 | `abq2024 python extract_results.py run_<tag> <job>` | `<job>_history.csv` (VOLC, insert motions, reactions, energies), `<job>_evol.csv` (insert volume per step), `<job>_cpress.csv` (peak pressure per frame) |
 | `python wear_results.py run_<tag>` | `wear_results.csv`: per million cycles, wear volume (total, medial, lateral, added), scar area, mean and top-1% depth, deepest node, frictional work, cross-shear share, scar centres |
+| `python wear_map.py compare run_<A> run_<B> [cycle] [max=0.31] [min=0.005]` | `compare_<A>_vs_<B>_volume.png` and `_depth.png` (and `.pdf`): the two runs side by side, with the same colour scale and the same size in mm |
 | `python wear_map.py run_<tag> [cycle]` | `wear_map_stepNNN.png` and `.pdf`: top-view maps of wear volume per unit area and wear depth, with wear volume and share, wear rate at the start and end, deepest wear, scar area and mean depth per compartment, after the last (or the given) million-cycle step |
 | `abq2024 python contact_results.py run_<tag> <job>` | `<job>_contact_frames.csv` (every 5% of every cycle: p95 and peak pressure, contact area, force) and `<job>_contact_summary.csv` (per cycle) |
 

@@ -190,6 +190,7 @@ before `abq2024`):
 for %t in (020_10 030_10 030_12 040_10 040_12 050_10) do abq2024 python extract_results.py run_%t_h080 wear
 for %t in (020_10 030_10 030_12 040_10 040_12 050_10) do python wear_results.py run_%t_h080
 for %t in (020_10 030_10 030_12 040_10 040_12 050_10) do python wear_map.py run_%t_h080
+python wear_map.py compare run_020_10_h080 run_050_10_h080
 for %t in (020_10 030_10 030_12 040_10 040_12 050_10) do abq2024 python contact_results.py run_%t_h080 wear
 for %t in (020_10 030_10 030_12 040_10 040_12 050_10) do abq2024 python add_wear_to_odb.py run_%t_h080 wear
 ```
