@@ -133,6 +133,7 @@ abq2024 python build_model.py s5
 python run_jobs.py run_s5:job1
 abq2024 python extract_results.py run_s5 job1
 python wear_results.py run_s5
+python wear_map.py run_s5
 abq2024 python contact_results.py run_s5 job1
 abq2024 python add_wear_to_odb.py run_s5 job1
 ```
@@ -208,9 +209,11 @@ The run writes `<job>.odb` and `wear_state_step005.csv` to `wear_state_step015.c
 |---|---|
 | `abq2024 python extract_results.py run_<tag> <job>` | `<job>_history.csv` (VOLC, insert motions, reactions, energies), `<job>_evol.csv` (insert volume per step), `<job>_cpress.csv` (peak pressure per frame) |
 | `python wear_results.py run_<tag>` | `wear_results.csv`: per million cycles, wear volume (total, medial, lateral, added), scar area, mean and top-1% depth, deepest node, frictional work, cross-shear share, scar centres |
+| `python wear_map.py compare run_<A> run_<B> [cycle] [max=0.31] [min=0.005]` | `compare_<A>_vs_<B>_volume.png` and `_depth.png` (and `.pdf`): the two runs side by side, with the same colour scale and the same size in mm |
+| `python wear_map.py run_<tag> [cycle]` | `wear_map_stepNNN.png` and `.pdf`: top-view maps of wear volume per unit area and wear depth, with wear volume and share, wear rate at the start and end, deepest wear, scar area and mean depth per compartment, after the last (or the given) million-cycle step |
 | `abq2024 python contact_results.py run_<tag> <job>` | `<job>_contact_frames.csv` (every 5% of every cycle: p95 and peak pressure, contact area, force) and `<job>_contact_summary.csv` (per cycle) |
 
-`wear_results.py` needs only numpy and runs anywhere the csv files and the mesh are.
+`wear_results.py` needs only numpy and `wear_map.py` numpy and matplotlib (plain Python, not `abq2024 python`); both run anywhere the csv files and the mesh are.
 
 ### Step 5. Wear maps (`add_wear_to_odb.py`, optional)
 
@@ -343,6 +346,7 @@ wear_v2_1.for           wear subroutine (UMESHMOTION, UEXTERNALDB, UFIELD)
 run_jobs.py             step 3  runs one job or a queue of jobs
 extract_results.py      step 4a raw history, volume and peak pressure tables
 wear_results.py         step 4b wear results per million cycles
+wear_map.py             step 4d wear volume and depth maps with their numbers (png, pdf)
 contact_results.py      step 4c contact pressure and area per frame
 add_wear_to_odb.py      step 5  wear depth, orientation and cross-shear fields in a copy of the .odb
 verification/           code and calculation verification tools
