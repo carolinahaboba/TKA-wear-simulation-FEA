@@ -178,6 +178,7 @@ For one model, for example 030_10:
 ```
 abq2024 python extract_results.py run_030_10_h080 wear
 python wear_results.py run_030_10_h080
+python wear_map.py run_030_10_h080
 abq2024 python contact_results.py run_030_10_h080 wear
 abq2024 python add_wear_to_odb.py run_030_10_h080 wear
 ```
@@ -188,6 +189,7 @@ before `abq2024`):
 ```
 for %t in (020_10 030_10 030_12 040_10 040_12 050_10) do abq2024 python extract_results.py run_%t_h080 wear
 for %t in (020_10 030_10 030_12 040_10 040_12 050_10) do python wear_results.py run_%t_h080
+for %t in (020_10 030_10 030_12 040_10 040_12 050_10) do python wear_map.py run_%t_h080
 for %t in (020_10 030_10 030_12 040_10 040_12 050_10) do abq2024 python contact_results.py run_%t_h080 wear
 for %t in (020_10 030_10 030_12 040_10 040_12 050_10) do abq2024 python add_wear_to_odb.py run_%t_h080 wear
 ```
@@ -197,6 +199,7 @@ Outputs, all in `run_<tag>_h080\`:
 | File | Use |
 |---|---|
 | `wear_results.csv` | wear volume, scar area, depths per million cycles: the main result |
+| `wear_map_step015.png`, `.pdf` | wear volume and depth maps after 10 million cycles, with their numbers (`python wear_map.py run_<tag>_h080 5` for 5 million) |
 | `wear_contact_summary.csv`, `wear_contact_frames.csv` | p95 pressure, contact area above 5 MPa |
 | `wear_history.csv`, `wear_evol.csv`, `wear_cpress.csv` | kinematics, reactions, volume checks |
 | `wear_wear.odb` | wear depth maps (`WEAR_MM`) for Abaqus/Viewer |
