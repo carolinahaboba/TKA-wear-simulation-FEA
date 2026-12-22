@@ -1,26 +1,12 @@
 """
-make_mesh.py  -  step 1: both meshes of the model, generated without Cubit
-                 (hex mesh of the insert, triangle surface mesh of the femoral component)
+make_mesh.py - step 1: hex mesh of the insert + triangle surface mesh of the femur (no Cubit)
 
-    python make_mesh.py <insert.step> <size_tag>          production mesh
-    python make_mesh.py <insert.step> <size_tag> quick    coarse insert mesh for fast test runs
-
-Needs geometry/size_<tag>.json and geometry/femur_<tag>.step (both from prep_geometry.py) and:
+    python make_mesh.py <insert.step> <size_tag> [quick]
     pip install cadquery-ocp numpy shapely gmsh
-Writes mesh/insert_<tag>.inp (or insert_<tag>_quick.inp), mesh/femur_<tag>.inp and a quality report.
-The femur mesh is the same in both modes; it is not rebuilt if mesh/femur_<tag>.inp already exists
-(delete the file to force a new one).
 
-Insert method
-
-  1. The outline of the insert (it has vertical walls) is taken from the CAD at the cut plane.
-  2. A square grid of pitch H, symmetric about X = 0, fills the outline up to about one
-     element from the wall. Everything inside is perfectly regular, rows along X and Y.
-  3. One ring of elements joins the grid to the outline; only that ring is irregular.
-  4. Every node becomes a vertical column from the flat backside up to the CAD top surface.
-     The top node of each column is placed on the CAD surface by intersecting a vertical
-     line with the original solid, so the articular geometry is exact at every node.
-  5. Layers: N_A uniform layers up to the cut plane, N_B uniform layers above it.
+Insert: square grid (pitch H) inside the CAD outline at the cut plane, one irregular ring out to
+the wall, then vertical columns up to the exact CAD top surface. N_A layers below the cut, N_B above.
+mesh/femur_<tag>.inp is kept if it exists.
 """
 import sys, os, json
 import numpy as np
@@ -98,8 +84,7 @@ class TopSurface:
         self.it = IntCurvesFace_ShapeIntersector(); self.it.Load(solid, 1e-6)
 
     def z(self, x, y):
-        # a vertical ray that runs exactly through a CAD edge can make OCC throw
-        # (seen on one insert); retry with offsets of 1e-5 mm, far below any mesh size
+        # OCC can throw if the ray hits a CAD edge exactly -> nudge by 1e-5 mm
         for dx, dy in ((0, 0), (1e-5, 0), (0, 1e-5), (-1e-5, 1e-5)):
             try:
                 self.it.Perform(gp_Lin(gp_Pnt(float(x)+dx, float(y)+dy, 0.0), gp_Dir(0, 0, 1)), -1e3, 1e3)
@@ -223,9 +208,8 @@ def footprint_mesh(R, h=H, gap_min=GAP_MIN, y_anchor=0.0):
 
 
 def smooth(P, Q, info, free_rings=3, iters=SMOOTH_ITERS, keep=None):
-    """Smooth the outline nodes (they slide along the outline) and the first rings of grid
-    nodes next to it. A move is accepted only if it does not make the worst adjacent
-    element worse, unless that element is already good. Nodes flagged in keep never move."""
+    """outline nodes slide along the outline, first rings of grid nodes move freely;
+    a move is rejected if it worsens the worst adjacent quad below 0.8. keep = fixed nodes"""
     P = P.copy(); ring = info['ring']
     n = len(P)
     nbr = [set() for _ in range(n)]; inc = [[] for _ in range(n)]
@@ -332,10 +316,7 @@ def _tri_quality(X, T):
 
 
 def clean_tris(X, T, short, q_min=0.3):
-    """Remove the thin triangles that tiny CAD edges leave in the surface mesh:
-    1. edges shorter than `short` are collapsed to their midpoint,
-    2. remaining flat (cap) triangles are fixed by flipping their longest edge.
-    X (n,3) coordinates, T (m,3) 0-based triangles. Returns X, T, counts."""
+    """collapse edges < short, then flip the longest edge of leftover slivers. T 0-based"""
     X = X.copy(); n_col = n_flip = 0
     for _ in range(50):
         E = np.vstack([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); E = np.unique(np.sort(E, axis=1), axis=0)
@@ -374,7 +355,7 @@ def clean_tris(X, T, short, q_min=0.3):
                 continue
             new = np.array([[c, a, d], [c, d, b]])
             qn, nn = _tri_quality(X, new)
-            # accept only if it improves the worse triangle and keeps the surface orientation
+            # must improve the worse one and keep orientation
             ref = nrm[j]/(np.linalg.norm(nrm[j])+1e-300)
             if qn.min() > q[i]+0.05 and qn.min() > 0.1 and (nn @ ref > 0).all():
                 T[i], T[j] = new[0], new[1]; done.update((i, j)); flipped += 1
@@ -441,15 +422,12 @@ def make(step_path, tag, h=H, n_a=N_A, n_b=N_B, name=None):
 
 
 if __name__ == '__main__':
-    # python make_mesh.py insert.step 020            production mesh (0.6 mm, 3 + 6 layers)
-    # python make_mesh.py insert.step 020 quick      coarse test mesh (1.0 mm, 3 + 4 layers)
-    # python make_mesh.py insert.step 020 h=0.45           other element size, written as insert_020_h045.inp
-    #                                      (optional: nb=8 layers above the cut plane, na=4 below; femur=0.4
-    #                                       writes femur_020_s040.inp with 0.4 mm triangles)
+    # 020: 0.6 mm, 3+6 layers   quick: 1.0 mm, 3+4
+    # h=0.45 -> insert_020_h045.inp (also nb=, na=);  femur=0.4 -> femur_020_s040.inp
     kv = dict(a.split('=', 1) for a in sys.argv[3:] if '=' in a)
     quick = 'quick' in sys.argv[3:]
     if 'femur' in kv and not quick and not ({'h', 'nb', 'na'} & set(kv)):
-        # femur only: the insert mesh is left untouched
+        # femur only
         fem_out = 'mesh/femur_%s_s%03d.inp' % (sys.argv[2], round(100*float(kv['femur'])))
         os.makedirs('mesh', exist_ok=True)
         mesh_femur('geometry/femur_%s.step' % sys.argv[2], fem_out, size=float(kv['femur'])); print('written ' + fem_out)

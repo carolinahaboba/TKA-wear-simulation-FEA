@@ -1,24 +1,13 @@
 """
-prep_geometry.py  -  step 0 of the TKA wear pipeline (once per implant)
+prep_geometry.py - step 0, once per implant
 
-  python prep_geometry.py <insert.step> <femur.step> <size_tag> [left|right]
+    python prep_geometry.py <insert.step> <femur.step> <size_tag> [left|right]
+    pip install cadquery-ocp numpy scipy
 
-Reads the two CAD files exactly as supplied and writes, in ./geometry/ :
-
-  insert_<tag>_meshready.step   insert split into two sweepable volumes:
-                                  B = the CAD above the plane z = zc, unchanged
-                                      (articular surface, rims, outer wall)
-                                  A = the outline at z = zc extruded down to
-                                      the backside plane (locking features
-                                      filled in)
-  femur_<tag>.step              copy of the femoral CAD (not modified)
-  size_<tag>.json               every size-dependent number the other
-                                scripts need, all derived from the CAD
-
-Needs:  pip install cadquery-ocp numpy scipy
-Required CAD frame (see README, "Preparing the CAD"): both parts in mm, X medial-lateral with
-X = 0 on the implant mid-plane, Y anterior (+), Z superior (+), femoral component at 0 deg flexion.
-The relative Y and Z position of the two parts does not matter: it is computed here.
+geometry/insert_<tag>_meshready.step  A = cut-plane outline extruded down, B = CAD above the cut
+geometry/femur_<tag>.step             copy
+geometry/size_<tag>.json              all size-dependent numbers
+CAD frame: mm, X medial-lateral (0 on mid-plane), Y anterior, Z up, femur at 0 deg flexion.
 """
 import sys, os, json, shutil
 import numpy as np
@@ -97,8 +86,7 @@ def triangulate(shape, defl=0.01):
     for f in faces(shape):
         loc = TopLoc_Location(); t = BRep_Tool.Triangulation_s(f, loc)
         if t is None:
-            # sliver faces left by some CAD exporters (e.g. a 0.0002 mm2 face in a Fusion STEP) get no
-            # triangulation; they carry no geometry the pipeline needs
+            # tiny sliver faces (0.0002 mm2 in a Fusion STEP) don't triangulate, nothing needed there
             skipped += 1
             continue
         out.append(np.array([[t.Node(k).X(), t.Node(k).Y(), t.Node(k).Z()]
@@ -190,12 +178,8 @@ def section_points(shape, x0, step=0.05):
     return np.array(P)
 
 def flexion_axis(F, xc, lo=30.0, hi=60.0, shape=None):
-    """centre of the condyle arc whose outward normals point 30..60 deg behind
-    straight-down, i.e. the arc in contact between 30 and 60 deg of flexion;
-    mean of the two condyles (interpretation of the ISO 14243-1 construction).
-    With `shape`, the profile is taken from the exact CAD section at X = +-xc (dense and exact);
-    the tessellation nodes F alone can be too sparse on large femoral components, which moved
-    the fitted centre by about 4 mm on a size H femur."""
+    """centre of the condyle arc in contact between 30 and 60 deg flexion, per condyle (ISO 14243-1).
+    Pass shape to use the exact CAD section: tessellation alone moved the centre ~4 mm on a size H."""
     res = []
     for s in (-1, 1):
         P = condyle_profile(section_points(shape, s*xc) if shape is not None else F, s*xc)

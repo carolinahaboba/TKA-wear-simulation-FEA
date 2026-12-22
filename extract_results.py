@@ -1,14 +1,7 @@
 """
-extract_results.py  -  step 4a: pull the raw numbers out of the results file (.odb)
+extract_results.py - step 4a: raw numbers from the .odb -> <job>_history.csv, _evol.csv, _cpress.csv
 
-    abq2024 python extract_results.py <run folder> <job>        for example: run_020 run3
-
-Run it from the project folder (or, as before, inside the run folder with only <job>).
-Writes three small text files in the run folder:
-    run2_history.csv   every history output (VOLC, tibial motions, reactions)
-    run2_evol.csv      total insert volume at the first and last frame of each step
-    run2_cpress.csv    peak contact pressure in every saved frame
-Each part is independent: if one fails, the others are still written.
+    abq2024 python extract_results.py <run folder> <job>
 """
 import sys, traceback
 from odbAccess import openOdb

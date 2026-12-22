@@ -1,25 +1,14 @@
 """
-run_jobs.py  -  step 3: run one or more Abaqus jobs, one after the other
+run_jobs.py - step 3: run Abaqus jobs one after the other
 
     python run_jobs.py run_020:run3
-    python run_jobs.py run_020_h107:h107 run_020_h080:h080 run_020_h045:h045      (a queue)
+    python run_jobs.py run_020_h107:h107 run_020_h080:h080 run_020_h045:h045      (queue)
     python run_jobs.py run_020_t:t1 --cpus 8 --force
 
-Run it from the project folder (the repo root), with any Python 3 (plain Python or "abq2024 python").
-Each argument is  <run folder>:<job name>[:<input file>]. The input file is read from
-<run folder>/model_info.json (written by build_model.py); give it explicitly for older run folders.
-
-For every job it:
-  1. loads the Intel Fortran compiler (ifortvars.bat, path in IFORTVARS below),
-  2. runs  abq2024 job=<job> input=<input> user=<subroutine> cpus=<n> mp_mode=threads interactive ask_delete=OFF
-     inside the run folder (the subroutine named in model_info.json, else wear_v2_1.for),
-  3. checks the .sta file for "THE ANALYSIS HAS COMPLETED SUCCESSFULLY",
-  4. appends start, end, duration and result to run_jobs_log.txt in the project folder.
-A job whose .sta already says completed is skipped unless --force is given. A job with a .lck file
-is skipped (another run is using it, or an old run crashed: delete the .lck if nothing is running).
-While the queue runs, Windows is told not to go to sleep (it may still turn the screen off).
-Options:  --cpus N (default 8)   --abaqus <command> (default abq2024)   --ifort <path to ifortvars.bat>
-          --force   --dry   (print the commands without running them)
+arg: <run folder>:<job>[:<input>]   (input from model_info.json if not given)
+options: --cpus N (8)  --abaqus <cmd> (abq2024)  --ifort <ifortvars.bat>  --force  --dry
+Completed jobs are skipped unless --force; jobs with a .lck too (delete it if nothing is running).
+Log: run_jobs_log.txt
 """
 import os, sys, json, time, subprocess, datetime
 
