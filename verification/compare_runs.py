@@ -1,16 +1,10 @@
 """
-compare_runs.py  -  compare the wear of two runs (calculation verification, activities C1 to C5)
+compare_runs.py - wear of two runs side by side (C1-C5)
 
     python verification/compare_runs.py  <mesh A> <wear csv A>  <mesh B> <wear csv B>
-    python verification/compare_runs.py  <mesh> <run folder>          table of every cycle of one run
+    python verification/compare_runs.py  <mesh> <run folder>          every cycle of one run
 
-Run it from the project folder (the one with build_model.py), with plain Python or "abq2024 python".
-<mesh> is the insert mesh file the run was built from (for example mesh/insert_020.inp);
-<wear csv> is a wear_state_stepNNN.csv. The two runs may use different meshes: only integrated
-quantities are compared (volume, deepest wear, scar area, scar position).
-Volume = sum over the surface nodes of wear depth x node area on the unworn surface.
-Frictional work = sum over the nodes of (work across + work along the orientation) x node area,
-for the one gait cycle that the wear file belongs to. Cross-shear share = work across / total work.
+Meshes can differ: only integrated quantities. Node areas on the unworn surface.
 """
 import os, sys, glob
 import numpy as np
@@ -35,7 +29,7 @@ def measures(X, A, csv):
         p = l.split(','); n = int(p[0]); w[n] = float(p[1]); work[n] = float(p[3]), float(p[4])
     x = np.r_[0, X[:, 0]]; y = np.r_[0, X[:, 1]]; out = {}
     def depth_p99(m):
-        # depth exceeded on only 1% of the scar area (a robust stand-in for the single deepest node)
+        # depth on the top 1% of scar area, less noisy than the deepest node
         idx = np.where(m & (w > SCAR_MM))[0]
         if len(idx) == 0: return 0.0
         o = idx[np.argsort(w[idx])[::-1]]; cum = np.cumsum(A[o])

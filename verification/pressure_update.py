@@ -1,17 +1,8 @@
 """
-pressure_update.py  -  contact pressure and area for the wear update interval runs
-
-Run from the project folder, in the Abaqus Command window:
+pressure_update.py - p95 and area > 5 MPa for the update interval runs, first cycle after 1 M cycles
+(run3 cycle2, upd05 cycle3, upd025 cycle5)
 
     abq2024 python verification\\pressure_update.py
-
-Compares the three update intervals in the first simulated cycle that starts after 1 million cycles,
-so the surface already carries 1 M cycles of wear in all three:
-    1 M    run_020\\run3.odb            step cycle2
-    0.5 M  run_020_upd05\\upd05.odb     step cycle3
-    0.25 M run_020_upd025\\upd025.odb   step cycle5
-Same measures as pressure_convergence.py: p95 pressure and contact area above 5 MPa.
-Writes pressure_update.txt in the project folder. The .odb files are opened read-only.
 """
 import os, sys
 import numpy as np
