@@ -1,24 +1,13 @@
 """
-build_model.py  -  step 2: write the Abaqus input deck for one implant (tag)
+build_model.py - step 2: write the Abaqus input deck for one implant size
 
-    abq2024 python build_model.py 020          production run
-    abq2024 python build_model.py 020 quick    fast test run (coarse mesh, 2 wear cycles)
-    abq2024 python build_model.py 020 name:h045 insert:mesh/insert_020_h045.inp steps:1    variants, see build()
+    abq2024 python build_model.py 020          production
+    abq2024 python build_model.py 020 quick    coarse mesh, 2 wear cycles
+    abq2024 python build_model.py 020 name:h045 insert:mesh/insert_020_h045.inp steps:1    (keys: see build())
 
-Reads   geometry/size_<TAG>.json     (from prep_geometry.py)
-        mesh/insert_<TAG>.inp        (from make_mesh.py, hex mesh)
-        mesh/femur_<TAG>.inp         (from make_mesh.py, triangle surface mesh)
-        amplitudes.inp               (the four ISO waveforms, unchanged)
-Writes  run_<TAG>/tka_<TAG>.inp , run_<TAG>/wear_params.txt , run_<TAG>/amplitudes.inp ,
-        run_<TAG>/model_info.json (how the run was built), and a copy of the wear subroutine
-
-Only the node and element tables of the mesh files are used. The contact
-surface, the wear node set and the fixed node set are found here from the mesh
-itself, so nothing depends on set names or ids chosen in the mesher.
-
-Loading and restraints follow ISO 14243-1:2009 (force control). Four setup steps
-are followed by one orientation cycle (no wear: the polymer orientation is
-measured) and N_WEAR_STEPS wear cycles. See docs/MODEL.md and docs/ISO_14243.md.
+in:  geometry/size_<tag>.json, mesh/insert_<tag>.inp, mesh/femur_<tag>.inp, amplitudes.inp
+out: run_<tag>/ tka_<tag>.inp, wear_params.txt, amplitudes.inp, model_info.json, subroutine copy
+Sets/surfaces are found from the mesh itself. ISO 14243-1:2009, force control.
 """
 import sys, os, json, shutil
 import numpy as np
@@ -168,9 +157,7 @@ def prepare_femur(path, shift, axis_yz, ins_box):
 
 
 def reachable(X, T, axis_yz, ins_box):
-    """triangles of the femur that can face the insert at some flexion angle.
-    A triangle is kept if, at any angle of the cycle, it is low enough to reach
-    the insert, lies over the insert footprint, and faces downwards."""
+    """femur triangles that are low enough, over the footprint and facing down at some flexion angle"""
     y0, z0 = axis_yz
     P = X[T]                                               # (nt, 3, 3)
     nrm = np.cross(P[:, 1]-P[:, 0], P[:, 2]-P[:, 0])
@@ -190,14 +177,8 @@ def reachable(X, T, axis_yz, ins_box):
 
 
 def build(tag, quick=False, **opt):
-    """opt (all optional, used for the verification runs; on the command line written key:value):
-         name     suffix of the run folder and input file (run_<tag>_<name>/tka_<tag>_<name>.inp)
-         steps    number of wear cycles            cycles   cycles represented by each
-         dtmax    largest increment (fraction of a cycle)
-         insert   insert mesh file                 femur    femur mesh file
-         friction friction coefficient             sliptol  friction slip tolerance
-         stab     stabilization factor
-         sub      wear subroutine copied into the run folder (default wear_v2_1.for)"""
+    """opt, for the verification runs: name (run folder suffix), steps, cycles, dtmax, insert, femur,
+    friction, sliptol, stab, sub (default wear_v2_1.for)"""
     cfg = json.load(open('geometry/size_%s.json' % tag))
     name = tag + '_quick' if quick else tag
     n_wear, cyc, dt_max = (QUICK_WEAR_STEPS, QUICK_CYCLES_PER_STEP, QUICK_DT_MAX) if quick else (N_WEAR_STEPS, CYCLES_PER_STEP, DT_MAX)
@@ -435,7 +416,7 @@ ALLIE, ALLSD, ALLAE, ALLFD, ALLWK
         shutil.copyfile(sub, os.path.join(run, os.path.basename(sub)))
     else:
         warn.append('%s not found here: copy the wear subroutine into %s before running' % (sub, run))
-    # record of how this run was built, read by the post-processing scripts
+    # read by the post-processing scripts
     with open(os.path.join(run, 'model_info.json'), 'w') as f:
         json.dump(dict(tag=tag, side=cfg['side'], ie_torque_scale=ie_scale, name=name, input='tka_%s.inp' % name, insert_mesh=insert_file, femur_mesh=femur_file,
                        wear_cycles=n_wear, cycles_per_step=cyc, dt_max=dt_max, friction=friction, slip_tolerance=sliptol,
@@ -456,9 +437,7 @@ ALLIE, ALLSD, ALLAE, ALLFD, ALLWK
 
 
 if __name__ == '__main__':
-    # abq2024 python build_model.py 020 [quick] [key:value ...]   keys: see build()
-    # Options are written key:value (for example name:upd05 steps:4 cycles:5e5). The form key=value
-    # cannot be used with "abq2024 python": the Abaqus launcher takes those words for itself.
+    # key:value, not key=value: the abq2024 launcher grabs key=value args
     import re
     args = sys.argv[1:]; kv = {}; pos = []
     for a in args:

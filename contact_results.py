@@ -1,27 +1,10 @@
 """
-contact_results.py  -  step 4c: contact pressure and contact area of one run, frame by frame
+contact_results.py - step 4c: contact pressure and area of one run, frame by frame
 
-    abq2024 python contact_results.py <run folder> <job> [insert mesh]      for example: run_020 run3
+    abq2024 python contact_results.py <run folder> <job> [insert mesh]
 
-Run it from the project folder, in the Abaqus Command window. The insert mesh is read from
-<run folder>/model_info.json; give it explicitly for older run folders (for example mesh/insert_020.inp).
-The .odb is opened read-only.
-
-For every cycle step (cycle0_orientation, cycle1, cycle2, ...) and every saved frame (every 5% of the
-gait cycle, 21 frames) it reads CPRESS on the insert articular surface (slave surface INSART) and writes
-<run folder>/<job>_contact_frames.csv:
-
-  cpress_max_MPa        highest nodal contact pressure (one node: mesh-sensitive, use with care)
-  p95_MPa               pressure exceeded on only the most loaded 5% of the contact area
-  area_nodes_mm2        sum of the areas of the nodes with CPRESS > 0.01 MPa (includes a one-element
-                        ring at the patch edge, so it shrinks as the mesh is refined)
-  area_faces_mm2        area of the top element faces whose four nodes are all in contact
-  area_above5_mm2       area of the nodes with CPRESS >= 5 MPa (the load-carrying contact)
-  force_N               sum of CPRESS x node area (check: close to the applied axial force)
-  pmean_nodes_MPa, pmean_faces_MPa   force / area_nodes, force / area_faces
-and <run folder>/<job>_contact_summary.csv with, per step, the highest cpress_max and p95 over the
-cycle (and when) and all the values at 15% and 45% of the cycle (the two axial load peaks).
-Node area = a quarter of the area of every top face around the node, on the unworn mesh.
+Writes <job>_contact_frames.csv and <job>_contact_summary.csv (per step: peaks + values at 15% and 45%).
+area_nodes includes the one-element ring at the patch edge, so it drops with refinement; area_above5 doesn't.
 """
 import os, sys, json
 import numpy as np
