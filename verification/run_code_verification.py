@@ -1,12 +1,10 @@
 """
-run_code_verification.py  -  code verification of the wear subroutine (activities B2, B3)
+run_code_verification.py - code verification of the wear subroutine (B2, B3), no Abaqus needed
 
     python run_code_verification.py [path/to/wear_v2_1.for]
 
-Compiles the subroutine with gfortran together with driver.f90 (stubs for the Abaqus
-utility routines), feeds it prescribed contact histories at one node, and compares the
-result with (a) an independent Python implementation of the wear law and (b) closed-form
-hand calculations. No Abaqus is needed. Writes code_verification_report.txt.
+gfortran + driver.f90 stubs, prescribed contact histories at one node, compared with a Python
+reimplementation of the wear law and with hand calcs.
 """
 import os, sys, subprocess, tempfile, shutil, math, random
 
@@ -58,8 +56,7 @@ def run_case(exe, hist, tilt=0.0, N=1e6, kfirst=6, kpmo=1, kdir=1, fvs=2.0, qx=Q
 
 
 def reference(hist, N=1e6, kfirst=6, kpmo=1, qx=QX, qy=QY, count_setup_work=False):
-    """Independent implementation of the wear law (written from the equations, not from the Fortran).
-    Returns per-step dict with wear (cumulative), theta used in the step (deg), wperp, wpar."""
+    """wear law from the equations, not from the Fortran. per step: wear, theta_used (deg), wperp, wpar"""
     out = {}
     theta = math.pi/2
     wear = 0.0
@@ -88,8 +85,7 @@ def reference(hist, N=1e6, kfirst=6, kpmo=1, qx=QX, qy=QY, count_setup_work=Fals
 
 
 def path_history(points, tau, steps=range(5, 9), pre=None):
-    """Closed slip path given as a list of points (mm), walked once per step at constant shear tau.
-    Shear direction = sliding direction. pre = optional list of extra (kstep,kinc,c1,c2,s1,s2) first."""
+    """closed path (mm) walked once per step at constant tau, shear along sliding. pre = rows to put first"""
     hist = list(pre or [])
     sx = sy = 0.0
     if hist: sx, sy = hist[-1][4], hist[-1][5]

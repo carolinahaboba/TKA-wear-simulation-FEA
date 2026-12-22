@@ -1,23 +1,10 @@
 """
-pressure_convergence.py  -  contact pressure for the insert mesh study (activity C1)
+pressure_convergence.py - mesh study (C1), pressure side: p95 and contact area > 5 MPa,
+orientation cycle + first wear cycle (l39, dt02, dt005 added if present)
 
     abq2024 python verification\\pressure_convergence.py [reference folder] [reference job]
 
-Run it from the project folder. Defaults: reference folder run_020, reference job run3
-(the 0.6 mm production mesh). Reads the results file (.odb) of every finished mesh level:
-    1.07 mm  run_020_h107\\h107.odb      0.80 mm  run_020_h080\\h080.odb     0.60 mm  <reference>
-    0.45 mm  run_020_h045\\h045.odb      0.34 mm  run_020_h034\\h034.odb
-and, as extra columns when present, the 9-layer mesh (l39) and the time increment runs (dt02, dt005).
-
-For the orientation cycle (unworn surface, so pure contact mechanics) and for the first wear cycle
-it prints, per run, the two pressure convergence measures:
-    p95             pressure exceeded on only 5% of the contact area: highest over the cycle, and at
-                    15% and 45% of the cycle (the two axial load peaks)
-    area > 5 MPa    contact area carrying more than 5 MPa (the load-carrying contact), at 15% and 45%
-The wear measures (wear volume, scar area) are in mesh_convergence.py. CPRESS max, total contact area
-and mean pressure are not used for convergence: they depend on single nodes or on the one-element
-ring at the edge of the contact.
-Writes pressure_convergence.txt as well.
+CPRESS max / total area not used: they hang on single nodes or the edge ring.
 """
 import os, sys
 import numpy as np
@@ -26,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 _a = sys.argv; sys.argv = sys.argv[:1]
 import compare_runs as cr
 sys.argv = _a
-# all paths are taken from the project folder (the parent of this script's folder), wherever the script is started
+# paths relative to the repo root
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 ref = sys.argv[1] if len(sys.argv) > 1 else 'run_020'

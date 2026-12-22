@@ -1,12 +1,8 @@
 """
-make_manifest.py  -  freeze record of the framework (activities B1, B7)
+make_manifest.py - SHA-256 of scripts, subroutine, geometry, meshes (+ inp/wear_params of the
+given run folders) -> manifest_<date>.txt  (B1, B7)
 
     python make_manifest.py [run_folder ...]
-
-Writes manifest_<date>.txt in the verification folder: SHA-256 of every script, the wear
-subroutine, the amplitudes, the geometry and mesh files, and (if run folders are given) of
-the input file and wear_params.txt actually used. Two runs used the same model if and only
-if their hashes are equal. Add the Abaqus version by hand, or run it as "abq2024 python".
 """
 import os, sys, hashlib, time, platform
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)

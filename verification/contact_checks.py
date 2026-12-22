@@ -1,18 +1,9 @@
 """
-contact_checks.py  -  two checks that the contact and wear code behave correctly across the meshes
-
-Run from the project folder, in the Abaqus Command window:
+contact_checks.py - across the mesh levels:
+  1. contact area above each pressure (is the area change just the low-pressure fringe?)
+  2. subroutine frictional work vs Abaqus ALLFD, first wear cycle
 
     abq2024 python verification\\contact_checks.py
-
-Check 1  Contact area above a pressure threshold (orientation cycle, unworn surface, 15% and 45%).
-         If the area change between meshes sits in the low-pressure fringe at the edge of the patch,
-         the area above 5 or 10 MPa should change much less than the total area, and the fringe
-         should carry only a small share of the load.
-Check 2  Frictional work of the first wear cycle: the subroutine's own total (from the wear csv,
-         as on the slides) against Abaqus's frictional dissipation ALLFD for the same step.
-         They are computed independently, so agreement checks the tau x slip sum in the wear subroutine.
-Writes contact_checks.txt in the project folder. The .odb files are opened read-only.
 """
 import os, sys
 import numpy as np

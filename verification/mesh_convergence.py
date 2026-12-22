@@ -1,17 +1,9 @@
 """
-mesh_convergence.py  -  table and error estimate for the insert mesh study (activity C1)
+mesh_convergence.py - mesh study (C1), wear side: volume and scar area, fit f(h) = f0 + C h^p
 
-    abq2024 python verification\\mesh_convergence.py [step] [reference run folder]
+    abq2024 python verification\\mesh_convergence.py [step, 006] [reference folder, run_020]
 
-Run it from the project folder. Default step is 006 (state after the first wear cycle) and the
-default reference folder for the 0.6 mm production mesh is run_020 (run3).
-Looks for the wear files of the five mesh levels:
-    1.07 mm  run_020_h107     0.80 mm  run_020_h080     0.60 mm  <reference folder>
-    0.45 mm  run_020_h045     0.34 mm  run_020_h034
-Convergence is judged on four measures only: wear volume and wear scar area (this script) and
-p95 pressure and contact area above 5 MPa (pressure_convergence.py).
-For each quantity it fits  f(h) = f0 + C h^p  through the available levels (at least three) and
-reports the observed order p, the extrapolated value f0 and the error of the 0.6 mm mesh.
+p95 and area > 5 MPa: pressure_convergence.py
 """
 import os, sys
 import numpy as np
@@ -23,8 +15,6 @@ step = sys.argv[1] if len(sys.argv) > 1 else '006'
 ref = sys.argv[2] if len(sys.argv) > 2 else 'run_020'
 LEV = [(1.0667, 'run_020_h107', 'mesh/insert_020_h107.inp'), (0.8, 'run_020_h080', 'mesh/insert_020_h080.inp'),
        (0.6, ref, 'mesh/insert_020.inp'), (0.45, 'run_020_h045', 'mesh/insert_020_h045.inp'), (0.3375, 'run_020_h034', 'mesh/insert_020_h034.inp')]
-# convergence measures (wear part): total wear volume and wear scar area only.
-# p95 pressure and contact area above 5 MPa come from the .odb: see pressure_convergence.py
 Q = [('wear volume, total (mm3)', 'total', 'volume'), ('scar area, total (mm2)', 'total', 'scar_area')]
 rows = []
 for h, folder, mesh in LEV:

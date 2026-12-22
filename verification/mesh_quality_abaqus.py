@@ -1,19 +1,10 @@
 """
-mesh_quality_abaqus.py  -  Abaqus "Verify Mesh" for every insert mesh, without opening the GUI
-
-Run it from the project folder, in the Abaqus Command window:
+mesh_quality_abaqus.py - Abaqus Verify Mesh on every mesh/insert_*.inp, no GUI
 
     abq2024 cae noGUI=verification\\mesh_quality_abaqus.py
 
-It imports each mesh\\insert_*.inp (nodes + C3D8R elements) as an orphan mesh and runs the same
-checks as Mesh > Verify in Abaqus/CAE:
-    ANALYSIS_CHECKS   elements Abaqus would reject (errors) or warn about in the analysis
-    ASPECT_RATIO      longest / shortest edge                (1 = cube; Abaqus warns above 10)
-    SMALL_ANGLE       smallest face corner angle, degrees    (90 = cube; Abaqus warns below 10)
-    LARGE_ANGLE       largest face corner angle, degrees     (90 = cube; Abaqus warns above 160)
-    SHORTEST_EDGE / LONGEST_EDGE   in mm
-Writes mesh_quality_abaqus.txt and mesh_quality_abaqus.cae in the project folder. In the .cae each mesh
-has element sets BAD_SHAPE and ANALYSIS_WARNINGS so the bad elements can be shown. Mesh files are not changed.
+Abaqus warns at aspect ratio > 10, angles < 10 or > 160 deg.
+Writes mesh_quality_abaqus.txt and .cae (element sets BAD_SHAPE, ANALYSIS_WARNINGS).
 """
 import os, glob
 import numpy as np
@@ -65,7 +56,7 @@ for f in files:
                                                      len(we) if we else 0, len(fe) if fe else 0))
             except Exception as e:
                 say('   %-22s not available (%s)' % (lab, e))
-        # own count of elements beyond the usual limits (verifyMeshQuality gives worst and average only)
+        # verifyMeshQuality only gives worst/average, count them here
         X = np.array([n.coordinates for n in p.nodes])
         C = np.array([e.connectivity for e in p.elements]); lab = np.array([e.label for e in p.elements])
         P = X[C]
