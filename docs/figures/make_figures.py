@@ -1,11 +1,6 @@
 """
-make_figures.py  -  draws every figure of the documentation (docs/img/)
-
-    python docs/figures/make_figures.py
-
-Run from the repository root. Needs numpy, matplotlib and pillow. The loading figures are drawn
-from amplitudes.inp (the ISO 14243-1 waveforms used by the model); the implant drawings are
-generic schematics, not CAD.
+make_figures.py - all figures in docs/img/. Run from the repo root.
+Loading curves from amplitudes.inp; implant drawings are schematics, not CAD.
 """
 import os, re, io
 import numpy as np
@@ -19,7 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 OUT = os.path.join(ROOT, 'docs', 'img')
 os.makedirs(OUT, exist_ok=True)
 
-# palette (validated categorical order) and text inks
+# palette + text colours
 BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN, VIOLET, RED = ('#257de0', '#f47230', '#00b894', '#f2a600',
                                                          '#ee7fac', '#008a17', '#6a4ce2', '#ec4647')
 INK, INK2, GRID = '#191919', '#666666', '#e6e6e6'

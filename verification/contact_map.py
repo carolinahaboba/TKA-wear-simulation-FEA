@@ -1,15 +1,7 @@
 """
-contact_map.py  -  export the contact pressure of every insert surface node, to see where the contact is
-
-Run from the project folder, in the Abaqus Command window:
+contact_map.py - per-node pressure at 15%/45% of the orientation cycle + surface slope, one csv per mesh
 
     abq2024 python verification\\contact_map.py
-
-For each mesh it writes contact_map_<job>.csv in the project folder with, for every node of the
-insert articular surface: label, x, y, z (unworn), node area, pressure at 15% and at 45% of the
-orientation cycle (0 where not in contact), and the surface slope in degrees (0 = flat, 90 = vertical
-wall), so the dish, the rim and the walls can be told apart. The .odb files are opened read-only.
-Send the five csv files back for the maps.
 """
 import os, sys
 import numpy as np
