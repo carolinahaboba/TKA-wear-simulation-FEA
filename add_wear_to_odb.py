@@ -1,15 +1,8 @@
 """
-add_wear_to_odb.py  -  step 5 (optional): put the exact per-node wear results into a results file
+add_wear_to_odb.py - step 5 (optional): copy <job>.odb to <job>_wear.odb with WEAR_MM, PMO_DEG,
+CROSS_SHEAR on the last frame of every cycle step
 
-    abq2024 python add_wear_to_odb.py <run folder> <job>        for example: run_020 run3
-
-Run it from the project folder (or, as before, inside the run folder with only <job>).
-It copies <job>.odb to <job>_wear.odb (the original is not touched) and adds,
-on the LAST frame of every cycle step, three nodal fields on the wear surface:
-
-    WEAR_MM     cumulative wear depth, mm
-    PMO_DEG     polymer orientation angle used in that cycle, degrees
-    CROSS_SHEAR share of that cycle's frictional work across the orientation
+    abq2024 python add_wear_to_odb.py <run folder> <job>
 """
 import sys, os, shutil
 from odbAccess import openOdb

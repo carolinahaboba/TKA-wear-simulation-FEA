@@ -1,28 +1,10 @@
 """
-wear_results.py  -  step 4b: wear results of one run, cycle by cycle
+wear_results.py - step 4b: wear results of one run, cycle by cycle -> <run folder>/wear_results.csv
 
-    python wear_results.py <run folder> [insert mesh]          for example: python wear_results.py run_020
+    python wear_results.py <run folder> [insert mesh]        e.g. python wear_results.py run_020
 
-Run it from the project folder, with plain Python (numpy) or "abq2024 python".
-The insert mesh is read from <run folder>/model_info.json (written by build_model.py); give it
-explicitly for run folders built before that file existed (for example mesh/insert_020.inp).
-
-Reads every <run folder>/wear_state_stepNNN.csv (written by the subroutine at the end of each step:
-node, cumulative wear depth, orientation, frictional work across and along the orientation in that step)
-and writes <run folder>/wear_results.csv with one line per step:
-
-  step, million_cycles               state at the end of the step (step 5 = orientation cycle, no wear)
-  volume_total/medial/lateral_mm3    cumulative wear volume = sum of depth x node area (unworn surface)
-  volume_step_mm3                    wear volume added in this step
-  scar_area_total/medial/lateral     area of the surface with depth > 0.005 mm
-  depth_mean_medial/lateral_mm       wear volume in the scar / scar area
-  depth_top1_medial/lateral_mm       depth exceeded on only 1% of the scar area (robust max linear wear)
-  deepest_mm                         deepest single node
-  fwork_Nmm                          frictional work of this step = sum (work across + along) x node area
-  cross_shear                        share of that work across the orientation
-  scar_centre_medial/lateral_x/y     wear-volume-weighted centre of each scar (mm)
-Node area = a quarter of the area of every top face around the node, on the unworn mesh.
-Medial is x > 0 (left knee). The same numbers are used in verification/compare_runs.py.
+Insert mesh comes from model_info.json; give it for older run folders.
+scar = depth > 0.005 mm, top1 = depth exceeded on 1% of the scar area. Medial is x > 0 (left knee).
 """
 import os, sys, glob, json
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'verification'))
