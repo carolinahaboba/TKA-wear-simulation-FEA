@@ -17,15 +17,6 @@ compared directly.
 
 ![From the ISO 14243 knee simulator to the finite element model](docs/img/simulator_to_fea.gif)
 
-## Contents
-
-- [How it works](#how-it-works)
-- [Requirements](#requirements)
-- [Runbook](docs/RUNBOOK.md)
-- [Documentation](#documentation)
-- [Related repositories](#related-repositories)
-- [Citation and contact](#citation-and-contact)
-
 ## How it works
 
 ```mermaid
