@@ -146,7 +146,7 @@ Options are `key:value` with a colon, never `=`. Each writes `run_<tag>_h080\` w
 | 050_10 | 83,108 | 102,553 | 5,417 | 0.057 mm |
 
 No line may start with `WARNING`. A gap far from about 0.05 to 0.12 mm means the CAD frame is wrong
-(Troubleshooting in the README).
+(Troubleshooting in the [runbook](RUNBOOK.md#troubleshooting)).
 
 ## 7. Step 3: run (Abaqus Command window)
 
@@ -205,7 +205,7 @@ Compare models on the four converged measures only: **wear volume, wear scar are
 pressure, contact area above 5 MPa**. Peak pressure, total contact area and peak depth are
 mesh-dependent and are not used.
 
-**Check every run** (README, "Checks after every run"):
+**Check every run** ([runbook](RUNBOOK.md#checks-after-every-run)):
 1. `wear.sta` ends with `THE ANALYSIS HAS COMPLETED SUCCESSFULLY` after 15 steps.
 2. There are 11 files `wear_state_step005.csv` to `wear_state_step015.csv`.
 3. The wear volume agrees three ways: last line of `wear_results.csv`, VOLC in `wear_history.csv`,
